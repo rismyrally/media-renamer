@@ -34,31 +34,37 @@ def organize_subtitles(
 
     if not matches and len(video_stems) == 1 and len(sidecars) == 1:
         matches = sidecars
+        logger.debug("🔎 using the only subtitle in the folder for %s: %s", source_video, sidecars[0])
 
     if not matches:
-        logger.warning("No matching subtitle file found for %s", source_video)
+        logger.warning("⚠️ no matching subtitle found for: %s", source_video)
         return
 
-    action = "Renaming" if rename_in_place else "Moving" if move_files else "Copying"
+    action = "renaming" if rename_in_place else "moving" if move_files else "copying"
     dry_run_prefix = "[DRY RUN] " if dry_run else ""
     for subtitle in matches:
         destination = target_video.with_suffix(subtitle.suffix)
         if subtitle == destination:
-            logger.info("Subtitle already named: %s", subtitle)
+            logger.info("ℹ️ subtitle already named: %s", subtitle)
             continue
         if sum(match.suffix.lower() == subtitle.suffix.lower() for match in matches) > 1:
-            logger.warning("Skipping subtitle %s because multiple subtitles share its extension", subtitle)
+            logger.warning("⚠️ skipping subtitle (multiple matches for %s): %s", subtitle.suffix, subtitle)
             continue
         if os.path.lexists(destination):
-            logger.warning("Skipping subtitle %s because destination exists: %s", subtitle, destination)
+            logger.warning("❌ skipping subtitle (destination already exists): %s → %s", subtitle, destination)
             continue
 
-        logger.info("%s%s subtitle %s -> %s", dry_run_prefix, action, subtitle, destination)
+        logger.info("🔄 %s%s subtitle: %s → %s", dry_run_prefix, action, subtitle, destination)
         if dry_run:
             continue
-        if rename_in_place:
-            subtitle.rename(destination)
-        elif move_files:
-            shutil.move(subtitle, destination)
-        else:
-            shutil.copy2(subtitle, destination)
+        try:
+            if rename_in_place:
+                subtitle.rename(destination)
+            elif move_files:
+                shutil.move(subtitle, destination)
+            else:
+                shutil.copy2(subtitle, destination)
+        except OSError as exc:
+            logger.error("💥 error %s subtitle: %s → %s (%s)", action, subtitle, destination, exc)
+            logger.debug("Subtitle operation traceback", exc_info=True)
+            raise

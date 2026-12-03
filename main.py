@@ -30,19 +30,19 @@ def main():
         with open(config_path, "r") as f:
             config = json.load(f)
     except Exception as e:
-        logger.critical(f"Failed to load config {args.config}: {e}")
+        logger.critical("💥 failed to load config %s: %s", config_path, e)
         return
 
     api_key = os.getenv("TMDB_API_KEY")
     if not api_key:
-        logger.critical("TMDB_API_KEY not set in .env file.")
+        logger.critical("💥 TMDB_API_KEY not set in .env file")
         return
 
     tmdb_client = TMDBClient(api_key)
     show_details = tmdb_client.get_show_details(config["show_id"])
 
     if args.legacy:
-        logger.info("Using legacy renamer")
+        logger.info("📁 using legacy renamer")
         rename_legacy_structure(
             show_details=show_details,
             base_dir=config["source_dir"],
@@ -66,7 +66,8 @@ def main():
                 rename_subtitles=config.get("rename_subtitles", False),
             )
         except Exception as e:
-            logger.critical(f"💥 fatal error: {e}")
+            logger.critical("💥 fatal error organizing episodes in %s: %s", config["source_dir"], e)
+            logger.debug("Renamer traceback", exc_info=True)
 
 if __name__ == "__main__":
     main()
