@@ -3,6 +3,7 @@ import re
 import traceback
 
 from core.logger import get_logger
+from core.subtitles import organize_subtitles
 from core.utils import is_video_file
 
 logger = get_logger(__name__)
@@ -20,7 +21,9 @@ def fetch_show_metadata(show_details):
         raise
 
 
-def rename_episodes_in_season(season_path: str, season_number: int, dry_run: bool):
+def rename_episodes_in_season(
+    season_path: str, season_number: int, dry_run: bool, rename_subtitles=False
+):
     for dirpath, _, filenames in os.walk(season_path):
         for filename in filenames:
             if not is_video_file(filename):
@@ -40,6 +43,10 @@ def rename_episodes_in_season(season_path: str, season_number: int, dry_run: boo
                 old_path = os.path.join(dirpath, filename)
                 new_path = os.path.join(dirpath, new_filename)
 
+                if rename_subtitles and old_path == new_path:
+                    organize_subtitles(old_path, new_path, filenames, dry_run, rename_in_place=True)
+                    continue
+
                 if os.path.exists(new_path):
                     logger.warning(f"❌ skipping (already exists): {new_path}")
                     continue
@@ -50,6 +57,9 @@ def rename_episodes_in_season(season_path: str, season_number: int, dry_run: boo
 
                 if not dry_run:
                     os.rename(old_path, new_path)
+
+                if rename_subtitles:
+                    organize_subtitles(old_path, new_path, filenames, dry_run, rename_in_place=True)
 
             except Exception:
                 logger.error(f"💥 error renaming file in: {dirpath}")
@@ -72,7 +82,7 @@ def rename_base_directory(old_path: str, show_name: str, year: str, dry_run: boo
         logger.debug(traceback.format_exc())
 
 
-def rename_legacy_structure(show_details, base_dir, dry_run):
+def rename_legacy_structure(show_details, base_dir, dry_run, rename_subtitles=False):
     try:
         logger.info("🔍 fetching metadata")
         show_title, show_year = fetch_show_metadata(show_details)
@@ -94,7 +104,7 @@ def rename_legacy_structure(show_details, base_dir, dry_run):
                     continue
 
                 logger.info(f"📁 processing {season_dir} (Season {season_number})")
-                rename_episodes_in_season(season_path, season_number, dry_run)
+                rename_episodes_in_season(season_path, season_number, dry_run, rename_subtitles)
 
             except Exception:
                 logger.error(f"💥 error processing season folder: {season_dir}")

@@ -77,7 +77,8 @@ Configs are stored in the `configs/` folder.
   "target_dir": "D:/",
   "file_pattern": "One Piece/Season (\\d+)/Episode (\\d+).*?/Episode (\\d+)",
   "use_named_season": true,
-  "move_files": true
+  "move_files": true,
+  "rename_subtitles": true
 }
 ```
 
@@ -91,6 +92,9 @@ Configs are stored in the `configs/` folder.
 | `file_pattern`     | Regex to extract season and episode numbers from full path |
 | `use_named_season` | Add arc/season name to folder (e.g., `Season 6- Skypiea`)  |
 | `move_files`       | `true` to move files, `false` to copy                      |
+| `rename_subtitles` | `true` to give sidecar subtitles the video basename in either mode. Defaults to `false`. |
+
+Subtitle matching looks beside each video for `.srt`, `.ass`, `.ssa`, `.vtt`, `.sub`, `.idx`, `.smi`, and `.sup` files, regardless of extension case. It matches the original video basename, including subtitles with dot-separated tags like `episode.en.srt`. A folder with one video and one subtitle can use different basenames. Matching files follow the video's move or copy setting, and legacy mode renames them in place. The renamer logs subtitle changes, warns if it finds no match, and skips files that would collide.
 
 ## 📂 Output Structure
 
@@ -100,7 +104,8 @@ Example output for One Piece:
 One Piece (1999)/
 ├── Season 6- Skypiea/
 │   └── Episode 144 - The Log is Taken! Salvage King, Masira!/
-│       └── S06E144.mkv
+│       ├── S06E144.mkv
+│       └── S06E144.srt
 ...
 ```
 

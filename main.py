@@ -47,6 +47,7 @@ def main():
             show_details=show_details,
             base_dir=config["source_dir"],
             dry_run=args.dry_run,
+            rename_subtitles=config.get("rename_subtitles", False),
         )
     else:
         episode_map = tmdb_client.build_episode_map(config["show_id"])
@@ -62,6 +63,7 @@ def main():
                 move_files=config.get("move_files", True),
                 dry_run=args.dry_run,
                 episode_mapping=config.get("episode_mapping"),
+                rename_subtitles=config.get("rename_subtitles", False),
             )
         except Exception as e:
             logger.critical(f"💥 fatal error: {e}")

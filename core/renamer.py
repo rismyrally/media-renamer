@@ -1,9 +1,9 @@
 import os
 import re
 import shutil
-from pathlib import Path
 
 from core.logger import get_logger
+from core.subtitles import organize_subtitles
 from core.utils import sanitize_filename, extract_episode_number
 
 logger = get_logger(__name__)
@@ -22,6 +22,7 @@ def rename_files(
     move_files,
     dry_run,
     episode_mapping=None,
+    rename_subtitles=False,
 ):
     show_name = sanitize_filename(show_details['name'].replace(':', '-'))
     show_title = f"{show_name} ({show_details['first_air_date'][:4]})"
@@ -75,3 +76,6 @@ def rename_files(
                     shutil.move(full_source_path, final_path)
                 else:
                     shutil.copy2(full_source_path, final_path)
+
+            if rename_subtitles:
+                organize_subtitles(full_source_path, final_path, files, dry_run, move_files)
